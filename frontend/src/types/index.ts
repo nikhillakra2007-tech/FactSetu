@@ -56,6 +56,8 @@ export interface VerificationAuditStep {
 }
 
 export interface VerificationResultData {
+  /** Where this result came from: the FastAPI backend, or the bundled offline demo engine. */
+  verification_source?: 'live-backend' | 'offline-demo';
   verification_request_id: string;
   status: 'completed' | 'processing' | 'pending' | 'failed';
   original_input: string;

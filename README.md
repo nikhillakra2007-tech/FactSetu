@@ -14,7 +14,7 @@
 - **🚀 Primary Live Web App (Vercel)**: **[https://fact-setu.vercel.app/](https://fact-setu.vercel.app/)**
 - **⚡ Secondary Mirror (GitHub Pages)**: **[https://nikhillakra2007-tech.github.io/FactSetu/](https://nikhillakra2007-tech.github.io/FactSetu/)**
 - **📂 GitHub Repository**: **[https://github.com/nikhillakra2007-tech/FactSetu](https://github.com/nikhillakra2007-tech/FactSetu)**
-- **⚡ Status**: Operational 24/7 (Global Edge CDN + Automated CI/CD Pipeline)
+- **⚡ Status**: The web app is live on Vercel (global edge CDN, auto-deployed from `main`). See [What runs live](#-what-runs-live-and-what-needs-the-backend) below for what the public demo actually verifies and what needs the backend + a Gemini API key.
 
 ---
 
@@ -69,7 +69,7 @@ graph TD
     B -->|4G / WiFi| D[Standard Multipart Stream]
     C --> E[FastAPI Verification Gateway]
     D --> E
-    E --> F[Gemini 2.5 Multimodal Intelligence]
+    E --> F[Gemini Multimodal Intelligence]
     F --> G[(Authoritative Registries: PIB / RBI / UIDAI)]
     G --> H[Evidence Conflict & Support Evaluator]
     H --> I[Verdict Formulation: VERIFIED / CONTRADICTED / UNCERTAIN]
@@ -87,7 +87,7 @@ graph TD
 | **Frontend** | React 19, TypeScript, Vite, Tailwind CSS / Vanilla CSS, Lucide Icons, Lenis Smooth Scroll |
 | **Speech & Audio** | Native Web Speech API (`SpeechSynthesisUtterance` + `SpeechRecognition`) |
 | **Backend** | Python 3.12, FastAPI, Uvicorn, Pydantic v2, SQLAlchemy, Alembic |
-| **AI & Multimodal Vision** | Google Gemini 2.5 Flash, Gemini Vision API |
+| **AI & Multimodal Vision** | Google Gemini (default `gemini-3.5-flash-lite`, configurable via `GEMINI_MODEL`), multimodal image input |
 | **Deployment & CI/CD** | Vercel (Edge CDN), GitHub Actions (`deploy.yml`), Netlify |
 
 ---
@@ -128,14 +128,33 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 
 ---
 
-## 🧪 Verification & Testing Results
+## 🧪 Illustrative Verdicts (bundled demo records)
 
-| Test Scenario | Expected Output | FactSetu Verdict | Confidence | Citations |
-| :--- | :---: | :---: | :---: | :--- |
-| *RBI 100 Rupee Note Ban Rumor* | CONTRADICTED | **CONTRADICTED** | HIGH | RBI Circular Ref #2026/04 |
-| *Ayushman Bharat ₹5 Lakh Health Cover* | VERIFIED | **VERIFIED** | HIGH | National Health Authority (NHA) |
-| *UIDAI myAadhaar Online Address Update* | VERIFIED | **VERIFIED** | HIGH | UIDAI Portal Notification |
-| *WhatsApp ₹10,000 Recharge Gift Scam* | CONTRADICTED | **CONTRADICTED** | HIGH | PIB Fact Check Archive |
+These are the example verdicts shipped with the offline demo engine. They illustrate the output format; they are not a substitute for a live check of the official portals.
+
+| Example claim | Demo verdict | Confidence | Grounding |
+| :--- | :---: | :---: | :--- |
+| UPI payments banned after 10 PM | **CONTRADICTED** | HIGH | RBI / NPCI UPI operations |
+| PM-KISAN: enrollment is fully automatic | **CONTRADICTED** | HIGH | PM-KISAN guidelines (e-KYC + land seeding required) |
+| Ayushman Bharat ₹5 lakh cover | **VERIFIED** | HIGH | National Health Authority (PM-JAY) |
+| ISRO Chandrayaan-3 south-pole landing | **VERIFIED** | HIGH | ISRO mission records |
+| WhatsApp ₹10,000 recharge gift | **CONTRADICTED** | HIGH | PIB Fact Check advisories |
+
+## 🧪 Tests
+
+```bash
+cd backend
+pip install -r requirements.txt
+python -m pytest tests -q      # 30 tests: models, auth, ingestion, verification engine
+```
+
+The backend suite creates its own SQLite schema, so it runs on a clean clone and in CI (`.github/workflows/backend-tests.yml`).
+
+## 🌐 What runs live, and what needs the backend
+
+- **Live on Vercel / GitHub Pages**: the React app only. With no API behind `/api`, every verification is answered by the bundled offline demo engine (`simulateVerification` in `frontend/src/services/api.ts`) and the result screen labels it as an **offline demo** result.
+- **Real, evidence-backed verification** needs the FastAPI backend running (`uvicorn app.main:app`, SQLite by default) plus a `GEMINI_API_KEY`. In that mode results come from retrieved evidence and Gemini's comparison, and the UI marks them as live backend results.
+- **No result is ever presented as fact-checked when it came from the demo engine.**
 
 ---
 

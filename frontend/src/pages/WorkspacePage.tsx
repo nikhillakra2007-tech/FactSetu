@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Shield, BookOpen } from 'lucide-react';
+import { ArrowLeft, Shield, BookOpen, AlertCircle } from 'lucide-react';
 import type { VerificationResultData, ClaimItem } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { VerdictBadge } from '../components/common/VerdictBadge';
@@ -42,6 +42,20 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({ data, onNewCheck }
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Provenance disclosure: simulated results must never look like a live fact-check */}
+      {data.verification_source === 'offline-demo' && (
+        <div
+          role="status"
+          className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-3.5"
+        >
+          <AlertCircle size={18} className="mt-0.5 shrink-0 text-amber-600" aria-hidden="true" />
+          <div className="text-xs sm:text-sm leading-relaxed">
+            <p className="font-bold text-text-primary">{t('workspace_offline_title')}</p>
+            <p className="text-text-secondary">{t('workspace_offline_body')}</p>
+          </div>
+        </div>
+      )}
+
       {/* Top Header Summary Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-border">
         <div className="flex items-center gap-3">
