@@ -238,6 +238,8 @@ export const hi = {
 
   // Verification Workspace Page
   workspace_title: 'सत्यापन कार्यक्षेत्र (Workspace)',
+  workspace_offline_title: 'ऑफ़लाइन डेमो इंजन',
+  workspace_offline_body: 'यह परिणाम डिवाइस पर चलने वाले डेमो इंजन ने बंडल किए गए उदाहरण रिकॉर्ड से बनाया है, सरकारी पोर्टलों की लाइव जाँच से नहीं। इसे FactSetu के काम करने का उदाहरण मानें, सत्यापित तथ्य-जाँच नहीं।',
   workspace_back: 'नई जांच पर लौटें',
   workspace_request_id: 'अनुरोध आईडी',
   workspace_claims_found: 'पहचाने गए दावे',

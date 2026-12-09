@@ -294,7 +294,17 @@ export const ApiService = {
             id: item.id,
             original_input: item.original_input,
             status: item.status || 'completed',
-            primary_verdict: 'CONTRADICTED',
+            primary_verdict: ((): 'VERIFIED' | 'CONTRADICTED' | 'UNCERTAIN' => {
+              const raw = String(
+                item.primary_verdict ||
+                item.verdict ||
+                item.claims?.[0]?.verification?.verdict ||
+                ''
+              ).toUpperCase();
+              if (raw.includes('VERIFIED')) return 'VERIFIED';
+              if (raw.includes('CONTRADICTED')) return 'CONTRADICTED';
+              return 'UNCERTAIN';
+            })(),
             claims_count: 1,
             created_at: item.created_at || new Date().toISOString(),
           }));
@@ -350,7 +360,7 @@ export const ApiService = {
       console.warn('Backend verification fetch error:', e);
     }
 
-    return MOCK_VERIFICATIONS_DB['upi-ban'];
+    return { ...MOCK_VERIFICATIONS_DB['upi-ban'], verification_source: 'offline-demo' };
   },
 
   /**
@@ -510,6 +520,7 @@ function formatBackendResponse(
   });
 
   return {
+    verification_source: 'live-backend',
     verification_request_id: data.verification_request_id || `vr_${Date.now()}`,
     status: 'completed',
     original_input: originalInput,
@@ -530,22 +541,22 @@ function simulateVerification(text: string, inputType: 'text' | 'image' | 'voice
 
   // 1. ISRO / Chandrayaan / Space facts
   if (lower.includes('chandrayaan') || lower.includes('isro') || lower.includes('moon') || lower.includes('चंद्रयान')) {
-    return MOCK_VERIFICATIONS_DB['isro-moon'];
+    return { ...MOCK_VERIFICATIONS_DB['isro-moon'], verification_source: 'offline-demo' };
   }
 
   // 2. UPI ban rumor
   if (lower.includes('upi') && (lower.includes('10 pm') || lower.includes('ban') || lower.includes('night') || lower.includes('बंद'))) {
-    return MOCK_VERIFICATIONS_DB['upi-ban'];
+    return { ...MOCK_VERIFICATIONS_DB['upi-ban'], verification_source: 'offline-demo' };
   }
 
   // 3. Free laptop scheme scam
   if (lower.includes('laptop') || lower.includes('shiksha yojana') || lower.includes('लैपटॉप')) {
-    return MOCK_VERIFICATIONS_DB['free-laptops'];
+    return { ...MOCK_VERIFICATIONS_DB['free-laptops'], verification_source: 'offline-demo' };
   }
 
   // 4. PM Kisan installments
   if (lower.includes('pm kisan') || lower.includes('kisan installment') || lower.includes('किसान')) {
-    return MOCK_VERIFICATIONS_DB['multi-claim-example'];
+    return { ...MOCK_VERIFICATIONS_DB['multi-claim-example'], verification_source: 'offline-demo' };
   }
 
   // 5. General True/False Classifier heuristic
@@ -588,6 +599,7 @@ function simulateVerification(text: string, inputType: 'text' | 'image' | 'voice
       : 'https://factcheck.pib.gov.in';
 
   return {
+    verification_source: 'offline-demo',
     verification_request_id: `vr_${Date.now()}`,
     status: 'completed',
     original_input: text,

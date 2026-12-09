@@ -238,6 +238,8 @@ export const en = {
 
   // Verification Workspace Page
   workspace_title: 'Verification Workspace',
+  workspace_offline_title: 'Offline demo engine',
+  workspace_offline_body: 'This result was produced by the on-device demo engine using bundled example records, not by a live check of government portals. Treat it as an illustration of how FactSetu works, not as a verified fact-check.',
   workspace_back: 'Back to New Check',
   workspace_request_id: 'Request ID',
   workspace_claims_found: 'Claims Identified',

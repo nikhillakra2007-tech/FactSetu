@@ -17,7 +17,13 @@ from app.models.enums import SourceType
 
 @pytest.fixture(scope="session", autouse=True)
 def setup_test_database():
-    """Ensure database has basic seed sources for tests."""
+    """Create the schema and ensure basic seed sources exist.
+
+    Without this the suite only passed on a machine that already had a
+    populated local database file; a clean clone (and CI) errored with
+    "no such table: sources".
+    """
+    Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
         if not db.query(Source).filter(Source.domain == "pib.gov.in").first():
