@@ -43,7 +43,6 @@ class Document(Base):
     __table_args__ = (
         Index("ix_documents_source", "source_id"),
         Index("ix_documents_url", "url"),
-        Index("ix_documents_content_hash", "content_hash"),
     )
 
     @staticmethod
